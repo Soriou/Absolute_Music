@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import favorite_button with context %}
+{% block title %}Favorites{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Saved by you</p>
+        <h1>Favorites</h1>
+        <p class="page-description">Songs you want to keep close.</p>
+    </div>
+</div>
+
+{% if songs %}
+    <div class="song-grid">
+        {% for song in songs %}
+            <article class="song-card">
+                <div class="song-card-top">
+                    <div class="cover-art" aria-hidden="true">♫</div>
+                    <div>
+                        <h3>{{ song.title }}</h3>
+                        <p class="song-artist">{{ song.artist or 'Unknown artist' }}</p>
+                        {% if song.genre %}<span class="genre-tag">{{ song.genre }}</span>{% endif %}
+                    </div>
+                </div>
+                {% if song.filename %}
+                    <audio controls preload="none" aria-label="Play {{ song.title }}">
+                        <source src="{{ url_for('static', filename='songs/' ~ song.filename) }}">
+                    </audio>
+                {% elif song.remote_url %}
+                    <audio controls preload="none" aria-label="Play {{ song.title }}">
+                        <source src="{{ song.remote_url }}">
+                    </audio>
+                {% endif %}
+                <div class="song-card-footer">{{ favorite_button(song) }}</div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>You haven't saved any songs yet.</p>
+        <a class="button button-primary" href="{{ url_for('views.songs') }}">Explore songs</a>
+    </div>
+{% endif %}
+{% endblock %}

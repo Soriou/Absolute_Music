@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Upload a song{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">Add to the library</p>
+    <h1>Upload a song</h1>
+    <p class="page-description">Share a track with your music collection.</p>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="field">
+            <label for="title">Song title</label>
+            <input id="title" type="text" name="title" maxlength="200" placeholder="e.g. Midnight City" required />
+        </div>
+        <div class="field">
+            <label for="artist">Artist</label>
+            <input id="artist" type="text" name="artist" maxlength="200" placeholder="Artist name" />
+        </div>
+        <div class="field">
+            <label for="genre">Genre <span class="muted">(optional)</span></label>
+            <select id="genre" name="genre">
+                <option value="">No genre</option>
+                {% for genre in genres %}
+                    <option value="{{ genre }}">{{ genre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="file">Audio file</label>
+            <input id="file" type="file" name="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" />
+        </div>
+        <p class="field-hint">MP3, WAV, or OGG. You can also link to a hosted audio file below.</p>
+        <div class="field">
+            <label for="remote-url">Audio URL <span class="muted">(optional)</span></label>
+            <input id="remote-url" type="url" name="remote_url" placeholder="https://example.com/song.mp3" />
+        </div>
+        <button class="button button-primary" type="submit">Add song</button>
+    </form>
+</section>
+{% endblock %}

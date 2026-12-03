@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import favorite_button with context %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('views.users') }}">← All members</a>
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">A³ music member</p>
+        <h1>{{ profile_user.username }}</h1>
+        <p class="page-description">{{ songs|length }} public {{ 'song' if songs|length == 1 else 'songs' }} shared</p>
+    </div>
+</div>
+
+{% if songs %}
+    <div class="song-grid">
+        {% for song in songs %}
+            <article class="song-card">
+                <div class="song-card-top">
+                    <div class="cover-art" aria-hidden="true">♫</div>
+                    <div>
+                        <h3>{{ song.title }}</h3>
+                        <p class="song-artist">{{ song.artist or 'Unknown artist' }}</p>
+                        {% if song.genre %}<span class="genre-tag">{{ song.genre }}</span>{% endif %}
+                    </div>
+                </div>
+                {% if song.filename %}
+                    <audio controls preload="none" aria-label="Play {{ song.title }}">
+                        <source src="{{ url_for('static', filename='songs/' ~ song.filename) }}">
+                    </audio>
+                {% elif song.remote_url %}
+                    <audio controls preload="none" aria-label="Play {{ song.title }}">
+                        <source src="{{ song.remote_url }}">
+                    </audio>
+                {% endif %}
+                {% if current_user.is_authenticated %}
+                    <div class="song-card-footer">{{ favorite_button(song) }}</div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>{{ profile_user.username }} hasn't shared any songs yet.</p>
+    </div>
+{% endif %}
+{% endblock %}

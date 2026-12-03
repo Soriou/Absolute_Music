@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_macros.html" import favorite_button with context %}
+{% block title %}{{ playlist.name }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('views.playlists') }}">← All playlists</a>
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Your playlist · {{ playlist.songs|length }} songs</p>
+        <h1>{{ playlist.name }}</h1>
+    </div>
+</div>
+
+<section class="playlist-manage" aria-label="Manage playlist">
+    <form class="playlist-rename" method="POST" action="{{ url_for('views.rename_playlist', pl_id=playlist.id) }}">
+        <label class="visually-hidden" for="playlist-name">Playlist name</label>
+        <input id="playlist-name" type="text" name="name" value="{{ playlist.name }}" maxlength="150" required />
+        <button class="button button-small button-quiet" type="submit">Save name</button>
+    </form>
+    <form method="POST" action="{{ url_for('views.delete_playlist', pl_id=playlist.id) }}">
+        <button class="button button-small button-danger" type="submit">Delete playlist</button>
+    </form>
+</section>
+
+<div class="playlist-controls" aria-label="Playlist playback controls">
+    <button class="button button-primary" type="button" data-play-all-button {% if not playlist.songs %}disabled{% endif %}>Play all</button>
+    <button class="button button-quiet" type="button" data-shuffle-button aria-pressed="false" {% if not playlist.songs %}disabled{% endif %}>Shuffle play</button>
+    <button class="button button-quiet button-small" type="button" data-previous-button disabled>← Previous</button>
+    <button class="button button-quiet button-small" type="button" data-next-button disabled>Next →</button>
+    <button class="button button-quiet button-small" type="button" data-stop-button disabled>Stop</button>
+    <button class="button button-quiet button-small" type="button" data-repeat-button data-repeat-mode="off" aria-label="Repeat mode: off" {% if not playlist.songs %}disabled{% endif %}>Repeat: Off</button>
+</div>
+<div class="playlist-playback-status">
+    <p class="shuffle-status" data-playback-status role="status" aria-live="polite"></p>
+    <p class="now-playing">Now playing: <span data-current-track>Nothing</span></p>
+</div>
+
+<section class="queue-panel" aria-labelledby="queue-title">
+    <h2 id="queue-title">Up next</h2>
+    <ol class="queue-list" data-queue-list></ol>
+    <p class="queue-empty" data-queue-empty>Start playback to see the queue.</p>
+</section>
+
+<section class="panel playlist-panel content-section">
+    {% if playlist.songs %}
+        {% for song in playlist.songs %}
+            <article class="playlist-track">
+                <div class="playlist-track-info">
+                    <h3>{{ song.title }}</h3>
+                    <p class="song-artist">{{ song.artist or 'Unknown artist' }}</p>
+                    {% if song.genre %}<span class="genre-tag">{{ song.genre }}</span>{% endif %}
+                </div>
+                <div class="playlist-track-actions">
+                    {% if song.filename %}
+                        <audio controls preload="none" aria-label="Play {{ song.title }}" data-playlist-track data-track-title="{{ song.title }}">
+                            <source src="{{ url_for('static', filename='songs/' ~ song.filename) }}">
+                        </audio>
+                    {% elif song.remote_url %}
+                        <audio controls preload="none" aria-label="Play {{ song.title }}" data-playlist-track data-track-title="{{ song.title }}">
+                            <source src="{{ song.remote_url }}">
+                        </audio>
+                    {% endif %}
+                    {{ favorite_button(song) }}
+                    <form method="POST" action="{{ url_for('views.remove_from_playlist', pl_id=playlist.id, song_id=song.id) }}">
+                        <button class="button button-small button-danger" type="submit">Remove</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state playlist-empty">
+            <p>This playlist is empty. Add a song from the library below.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="content-section">
+    <p class="eyebrow">Build your mix</p>
+    <h2>Add a song</h2>
+    {% set available_songs = songs|reject('in', playlist.songs)|list %}
+    {% if available_songs %}
+        <form class="track-picker" method="POST" action="{{ url_for('views.add_to_playlist', pl_id=playlist.id) }}">
+            <select name="song_id" aria-label="Choose a song">
+                {% for song in available_songs %}
+                    <option value="{{ song.id }}">{{ song.title }}{% if song.artist %} — {{ song.artist }}{% endif %}</option>
+                {% endfor %}
+            </select>
+            <button class="button button-primary" type="submit">＋ Add to playlist</button>
+        </form>
+    {% elif songs %}
+        <p class="muted">Every song in the library is already in this playlist.</p>
+    {% else %}
+        <p class="muted">Add songs to the library before building this playlist.</p>
+    {% endif %}
+</section>
+<script src="{{ url_for('static', filename='playlist.js') }}" defer></script>
+{% endblock %}

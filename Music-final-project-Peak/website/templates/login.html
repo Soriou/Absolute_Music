@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">Good to have you back</p>
+    <h1>Log in</h1>
+    <p class="page-description">Pick up where your music left off.</p>
+    <form method="POST">
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" autocomplete="current-password" required />
+        </div>
+        <button class="button button-primary" type="submit">Log in</button>
+    </form>
+    <p class="form-footnote">New to A³ music? <a href="{{ url_for('auth.sign_up') }}">Create an account</a></p>
+</section>
+{% endblock %}

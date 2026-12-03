@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Find members{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">The community</p>
+        <h1>Find members</h1>
+        <p class="page-description">Search for people by username.</p>
+    </div>
+</div>
+
+<form class="search-panel member-search" method="GET" action="{{ url_for('views.users') }}">
+    <div class="field">
+        <label for="member-search">Username</label>
+        <input id="member-search" type="search" name="q" value="{{ query }}" placeholder="Try a username…" />
+    </div>
+    <button class="button button-primary" type="submit">Search members</button>
+</form>
+
+{% if users %}
+    <p class="muted">
+        {% if query %}
+            {{ users|length }} {{ 'member' if users|length == 1 else 'members' }} matching “{{ query }}”
+        {% else %}
+            {{ users|length }} {{ 'member' if users|length == 1 else 'members' }} in the community
+        {% endif %}
+    </p>
+    <div class="member-grid">
+        {% for user in users %}
+            <article class="member-card">
+                <span class="member-avatar" aria-hidden="true">{{ user.username[0]|upper }}</span>
+                <div>
+                    <h2><a href="{{ url_for('views.user_profile', user_id=user.id) }}">{{ user.username }}</a></h2>
+                    <p>A³ music member</p>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% elif query %}
+    <div class="empty-state">
+        <p>No members match “{{ query }}”. Try another username.</p>
+        <a class="button button-quiet" href="{{ url_for('views.users') }}">Show all members</a>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>No members have joined yet.</p>
+        <a class="button button-primary" href="{{ url_for('auth.sign_up') }}">Create an account</a>
+    </div>
+{% endif %}
+{% endblock %}

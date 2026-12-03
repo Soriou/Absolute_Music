@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Your playlists{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Your collection</p>
+        <h1>Playlists</h1>
+        <p class="page-description">Collect the songs you love in one place.</p>
+    </div>
+</div>
+
+<form class="create-playlist" method="POST" action="{{ url_for('views.create_playlist') }}">
+    <input type="text" name="name" maxlength="150" placeholder="Give your new playlist a name" aria-label="New playlist name" required />
+    <button class="button button-primary" type="submit">＋ Create playlist</button>
+</form>
+
+{% if playlists %}
+    <div class="playlist-grid">
+        {% for playlist in playlists %}
+            <a class="playlist-card" href="{{ url_for('views.playlist_detail', pl_id=playlist.id) }}">
+                <span class="playlist-icon" aria-hidden="true">♫</span>
+                <span><h3>{{ playlist.name }}</h3><p>{{ playlist.songs|length }} {{ 'song' if playlist.songs|length == 1 else 'songs' }}</p></span>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Your playlists will show up here. Create one to get started.</p>
+    </div>
+{% endif %}
+{% endblock %}

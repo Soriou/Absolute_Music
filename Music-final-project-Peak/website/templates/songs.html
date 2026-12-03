@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_macros.html" import favorite_button with context %}
+{% block title %}Explore songs{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">The collection</p>
+        <h1>Explore songs</h1>
+        <p class="page-description">Search the library or sort it your way.</p>
+    </div>
+    {% if current_user.is_authenticated %}
+        <a class="button button-primary" href="{{ url_for('views.upload') }}">＋ Add a song</a>
+    {% endif %}
+</div>
+
+<form class="search-panel song-search-panel" method="GET" action="{{ url_for('views.songs') }}">
+    <div class="field">
+        <label for="song-search">Search songs or artists</label>
+        <input id="song-search" type="search" name="q" value="{{ query }}" placeholder="Try a title or artist…" />
+    </div>
+    <div class="field">
+        <label for="song-genre">Genre</label>
+        <select id="song-genre" name="genre">
+            <option value="">All genres</option>
+            {% for option in genres %}
+                <option value="{{ option }}" {% if genre == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="song-sort">Sort by</label>
+        <select id="song-sort" name="sort">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Recently added</option>
+            <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A–Z)</option>
+            <option value="artist" {% if sort == 'artist' %}selected{% endif %}>Artist (A–Z)</option>
+            <option value="genre" {% if sort == 'genre' %}selected{% endif %}>Genre (A–Z)</option>
+        </select>
+    </div>
+    <button class="button button-primary" type="submit">Find music</button>
+</form>
+
+<p class="muted">
+    {{ songs|length }} {{ 'song' if songs|length == 1 else 'songs' }}
+    {% if query %} matching “{{ query }}”{% endif %}
+    {% if genre %} · Genre: {{ genre }}{% endif %}
+</p>
+{% if songs %}
+    <div class="song-grid">
+        {% for song in songs %}
+            <article class="song-card">
+                <div class="song-card-top">
+                    <div class="cover-art" aria-hidden="true">♫</div>
+                    <div>
+                        <h3>{{ song.title }}</h3>
+                        <p class="song-artist">{{ song.artist or 'Unknown artist' }}</p>
+                        {% if song.genre %}<span class="genre-tag">{{ song.genre }}</span>{% endif %}
+                    </div>
+                </div>
+                {% if song.filename %}
+                    <audio controls preload="none" aria-label="Play {{ song.title }}">
+                        <source src="{{ url_for('static', filename='songs/' ~ song.filename) }}">
+                        Your browser does not support audio playback.
+                    </audio>
+                {% elif song.remote_url %}
+                    <audio controls preload="none" aria-label="Play {{ song.title }}">
+                        <source src="{{ song.remote_url }}">
+                        Your browser does not support audio playback.
+                    </audio>
+                {% endif %}
+                {% if current_user.is_authenticated %}
+                    <div class="song-card-footer">{{ favorite_button(song) }}</div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>
+            {% if query and genre %}No songs match that search in {{ genre }}.
+            {% elif query %}No songs match that search. Try another title or artist.
+            {% elif genre %}No songs are tagged {{ genre }} yet.
+            {% else %}No songs in the library yet.{% endif %}
+        </p>
+        {% if query or genre %}
+            <a class="button button-quiet" href="{{ url_for('views.songs') }}">Clear filters</a>
+        {% elif current_user.is_authenticated %}
+            <a class="button button-primary" href="{{ url_for('views.upload') }}">Upload the first song</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% macro favorite_button(song) -%}
+    {% if current_user.is_authenticated %}
+        <form class="favorite-form" method="POST" action="{{ url_for('views.toggle_favorite', song_id=song.id) }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}" />
+            {% if song in current_user.favorite_songs %}
+                <button class="button button-small button-favorite is-favorite" type="submit" aria-label="Remove {{ song.title }} from favorites">♥ Saved</button>
+            {% else %}
+                <button class="button button-small button-favorite" type="submit" aria-label="Add {{ song.title }} to favorites">♡ Favorite</button>
+            {% endif %}
+        </form>
+    {% endif %}
+{%- endmacro %}
